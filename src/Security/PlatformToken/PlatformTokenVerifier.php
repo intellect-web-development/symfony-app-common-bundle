@@ -32,7 +32,7 @@ final readonly class PlatformTokenVerifier
     /**
      * @throws PlatformTokenException
      */
-    public function verify(string $jwt, string $audience, string $requiredScope): PlatformTokenClaims
+    public function verify(string $jwt, string $audience, ?string $requiredScope = null): PlatformTokenClaims
     {
         if ('' === $this->publicKey) {
             // Пустой ключ нельзя трактовать как «проверки нет»: межсервисные вызовы получают 500, остальной сервис работает
@@ -58,7 +58,7 @@ final readonly class PlatformTokenVerifier
             throw new PlatformTokenException('Token is issued for another audience.');
         }
         $scopes = array_values(array_filter((array) ($payload->scp ?? []), is_string(...)));
-        if (!in_array($requiredScope, $scopes, true)) {
+        if (null !== $requiredScope && !in_array($requiredScope, $scopes, true)) {
             throw new PlatformTokenException(sprintf('Token has no scope "%s".', $requiredScope));
         }
         if (!is_int($payload->gen ?? null)) {
